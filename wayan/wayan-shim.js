@@ -109,15 +109,17 @@
         push(pg.id, o.fieldgroup, o);
       });
     // Menu items -> one slide per section (h1 = section, blurb1/2 = columns)
-    var menus = {};
+    var menus = {}, wm = r[4] || {};
     items.forEach(function (it) {
       var key = '/' + it.Location + '/menus/' + it.Menu;
+      if (wm[key]) return; // a Restaurant Menu widget on /edit-menu/<loc>/<menu> wins over Menu_Items
       var secKey = (+it.Section_Order || 0) + '|' + (it.Section || '');
       var m1 = menus[key] = menus[key] || {};
       var sec = m1[secKey] = m1[secKey] || { order: +it.Section_Order || 0, title: it.Section || '', sub: it.Section_Subtitle || '', c1: [], c2: [] };
       (+it.Column === 2 ? sec.c2 : sec.c1).push(it);
       if (it.Section_Subtitle) sec.sub = it.Section_Subtitle;
     });
+    Object.keys(wm).forEach(function (k) { menus[k] = wm[k]; });
     Object.keys(menus).forEach(function (path) {
       var pg = byPath[path]; if (!pg) return;
       var secs = Object.keys(menus[path]).map(function (k) { return menus[path][k]; }).sort(function (a, b) { return a.order - b.order; });
@@ -139,6 +141,44 @@
     return [{ data: content }, { data: sl }];
   }
 
+  // Restaurant Menu widgets: one per hidden page at /edit-menu/<location>/<menu>
+  function menuPaths(pages) {
+    return pages.filter(function (p) { return has(p.Flags, 'Active') && /^\/[^\/]+\/menus\/[^\/]+$/.test(p.Path || ''); }).map(function (p) { return p.Path; });
+  }
+  function clean(h) { return String(h || '').replace(/\s+data-[\w-]+="[^"]*"/g, '').replace(/\s+(class|style)="[^"]*"/g, '').trim(); }
+  function parseWidget(html) {
+    var d = new DOMParser().parseFromString(html, 'text/html');
+    var w = d.querySelector('.dmRestaurantMenu'); if (!w) return null;
+    var out = {}, n = 0;
+    [].slice.call(w.querySelectorAll('.menuCategory')).forEach(function (cat) {
+      var t = cat.querySelector('.menuCategroyTitle, .menuCategoryTitle');
+      var sub = cat.querySelector('.categoryTextsWrapper');
+      var sec = { order: n, title: t ? t.textContent.trim() : '', sub: sub ? sub.textContent.trim() : '', c1: [], c2: [] };
+      var cols = [].slice.call(cat.querySelectorAll('.dmRestaurantMenuCol'));
+      if (!cols.length) cols = [cat];
+      cols.forEach(function (col, ci) {
+        [].slice.call(col.querySelectorAll('.menuItemBox')).forEach(function (box, i) {
+          var nm = box.querySelector('.menuItemName'), ds = box.querySelector('.menuItemDesc'), pr = box.querySelector('.menuItemPrice');
+          var desc = ds ? clean(ds.innerHTML) : '';
+          if (desc && !/^<(p|ul|ol|div)/i.test(desc)) desc = '<p>' + desc + '</p>';
+          var price = pr ? pr.textContent.trim().replace(/^\$\s*/, '') : '';
+          (ci === 1 ? sec.c2 : sec.c1).push({ Name: nm ? nm.textContent.trim() : '', Price: price, Description: desc, Order: i });
+        });
+      });
+      if (sec.c1.length || sec.c2.length) out[n++] = sec;
+    });
+    return n ? out : null;
+  }
+  function loadWidgetMenus(pages) {
+    var wm = {}, qs = BASE ? location.search : '';
+    return Promise.all(menuPaths(pages).map(function (p) {
+      return fetch((m ? m[0] : '') + '/edit-menu' + p.replace('/menus/', '/') + qs, { credentials: 'include' })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (t) { var x = t && parseWidget(t); if (x) wm[p] = x; })
+        .catch(function () {});
+    })).then(function () { return wm; });
+  }
+
   var dataP = null;
   W.__WAYAN_DATA = function () {
     if (dataP) return dataP;
@@ -152,6 +192,8 @@
       function go() {
         W.dmAPI.loadCollectionsAPI().then(function (api) {
           return Promise.all(['Pages', 'Slides', 'Menu_Items', 'Locations'].map(function (n) { return loadAll(api, n); }));
+        }).then(function (r) {
+          return loadWidgetMenus(r[0]).then(function (wm) { r[4] = wm; return r; });
         }).then(function (r) { res(build(r)); }, rej);
       }
     });
