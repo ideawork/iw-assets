@@ -3,6 +3,7 @@
    Content comes from Duda collections: Pages, Slides, Menu_Items, Locations. */
 (function (W, D) {
   if (W.__iwWayanShim) return; W.__iwWayanShim = 1;
+  if (/\/edit-menu(\/|$)/.test(location.pathname)) return; // menu-editing pages: show Duda's own widgets
   var q = location.search || '';
   var EDITOR = /nee=|dm_try_mode/.test(q) || (W.self !== W.top && /\/home\/site\//.test(D.referrer)); // Duda editor iframe: render the site too, but don't rewrite its URL
 
