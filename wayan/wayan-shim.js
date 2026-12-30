@@ -1,6 +1,6 @@
 /* IdeaWork · Wayan on Duda — data shim + loader for the live React bundle.
    Source of truth: iw-assets/wayan/wayan-shim.js (Duda Head HTML only loads this file).
-   Content comes from Duda collections: Pages, Slides, Menu_Items, Locations. */
+   Content comes from Duda collections (Pages, Slides, Locations) and Restaurant Menu widgets on /edit-menu/<location>. */
 (function (W, D) {
   if (W.__iwWayanShim) return; W.__iwWayanShim = 1;
   if (/\/edit-menu(\/|$)/.test(location.pathname)) return; // menu-editing pages: show Duda's own widgets
@@ -141,14 +141,11 @@
     return [{ data: content }, { data: sl }];
   }
 
-  // Restaurant Menu widgets: one per hidden page at /edit-menu/<location>/<menu>
-  function menuPaths(pages) {
-    return pages.filter(function (p) { return has(p.Flags, 'Active') && /^\/[^\/]+\/menus\/[^\/]+$/.test(p.Path || ''); }).map(function (p) { return p.Path; });
-  }
+  // Menus: one hidden page per location at /edit-menu/<location>, holding one Restaurant Menu widget per menu.
+  // A widget's title picks its menu: "Dinner" -> /<location>/menus/dinner (matches the menu's slug or its tab label).
+  function slug(t) { return String(t || '').toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function clean(h) { return String(h || '').replace(/\s+data-[\w-]+="[^"]*"/g, '').replace(/\s+(class|style)="[^"]*"/g, '').trim(); }
-  function parseWidget(html) {
-    var d = new DOMParser().parseFromString(html, 'text/html');
-    var w = d.querySelector('.dmRestaurantMenu'); if (!w) return null;
+  function parseMenu(w) {
     var out = {}, n = 0;
     [].slice.call(w.querySelectorAll('.menuCategory')).forEach(function (cat) {
       var t = cat.querySelector('.menuCategroyTitle, .menuCategoryTitle');
@@ -162,7 +159,7 @@
           var desc = ds ? clean(ds.innerHTML) : '';
           if (desc && !/^<(p|ul|ol|div)/i.test(desc)) desc = '<p>' + desc.replace(/ \/ /g, '</p><p>') + '</p>'; // ' / ' = paragraph break (CSV imports are one line)
           var price = pr ? pr.textContent.trim().replace(/^\$\s*/, '') : '';
-          (ci === 1 ? sec.c2 : sec.c1).push({ Name: nm ? nm.textContent.trim() : '', Price: price, Description: desc, Order: i });
+          (ci === 1 ? sec.c2 : sec.c1).push({ Name: nm ? nm.textContent.trim().replace(/^<br\s*\/?>$/i, '') : '', Price: price, Description: desc, Order: i });
         });
       });
       if (sec.c1.length || sec.c2.length) out[n++] = sec;
@@ -170,11 +167,25 @@
     return n ? out : null;
   }
   function loadWidgetMenus(pages) {
-    var wm = {}, qs = BASE ? location.search : '';
-    return Promise.all(menuPaths(pages).map(function (p) {
-      return fetch((m ? m[0] : '') + '/edit-menu' + p.replace('/menus/', '/') + qs, { credentials: 'include' })
+    var wm = {}, qs = BASE ? location.search : '', locs = {};
+    pages.forEach(function (p) {
+      var mm = has(p.Flags, 'Active') && /^\/([^\/]+)\/menus\/([^\/]+)$/.exec(p.Path || '');
+      if (!mm) return;
+      var l = locs[mm[1]] = locs[mm[1]] || {};
+      l[slug(mm[2])] = p.Path; if (p.Link_Title) l[slug(p.Link_Title)] = l[slug(p.Link_Title)] || p.Path;
+    });
+    return Promise.all(Object.keys(locs).map(function (loc) {
+      return fetch((m ? m[0] : '') + '/edit-menu/' + loc + qs, { credentials: 'include' })
         .then(function (r) { return r.ok ? r.text() : ''; })
-        .then(function (t) { var x = t && parseWidget(t); if (x) wm[p] = x; })
+        .then(function (t) {
+          if (!t) return;
+          var d = new DOMParser().parseFromString(t, 'text/html');
+          [].slice.call(d.querySelectorAll('.dmRestaurantMenu')).forEach(function (w) {
+            var h = w.querySelector('.dmwidget-title'), path = h && locs[loc][slug(h.textContent)];
+            var x = path && !wm[path] && parseMenu(w);
+            if (x) wm[path] = x;
+          });
+        })
         .catch(function () {});
     })).then(function () { return wm; });
   }
@@ -191,7 +202,7 @@
       })();
       function go() {
         W.dmAPI.loadCollectionsAPI().then(function (api) {
-          return Promise.all(['Pages', 'Slides', 'Menu_Items', 'Locations'].map(function (n) { return loadAll(api, n); }));
+          return Promise.all(['Pages', 'Slides', null, 'Locations'].map(function (n) { return n ? loadAll(api, n) : []; }) /* slot 2 was Menu_Items (retired Dec 30) */);
         }).then(function (r) {
           return loadWidgetMenus(r[0]).then(function (wm) { r[4] = wm; return r; });
         }).then(function (r) { res(build(r)); }, rej);
