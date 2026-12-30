@@ -4,21 +4,25 @@
 (function (W, D) {
   if (W.__iwWayanShim) return; W.__iwWayanShim = 1;
   var q = location.search || '';
-  if (/nee=|dm_try_mode/.test(q) || W.self !== W.top && /editor/.test(D.referrer)) return; // editor: leave Duda content alone
+  var EDITOR = /nee=|dm_try_mode/.test(q) || (W.self !== W.top && /\/home\/site\//.test(D.referrer)); // Duda editor iframe: render the site too, but don't rewrite its URL
 
   var CDN = W.__WAYAN_CDN = W.__WAYAN_CDN || 'https://cdn.jsdelivr.net/gh/ideawork/iw-assets@main/wayan/';
   var BUNDLE = 'main.3f816d0707cb14c8bd6a';
   var m = location.pathname.match(/^\/site\/[^\/]+/);
-  var BASE = W.__WAYAN_BASE = m ? m[0] : '';
+  var BASE = m ? m[0] : '';
+  // In the editor the home page stays at /site/<id>/home, so make that the router base there
+  if (EDITOR && BASE && /\/home\/?$/.test(location.pathname)) BASE = location.pathname.replace(/\/$/, '');
+  W.__WAYAN_BASE = BASE;
   function sitePath(p) {
     p = (p || location.pathname);
-    if (BASE && p.indexOf(BASE) === 0) p = p.slice(BASE.length) || '/';
+    var b = m ? m[0] : '';
+    if (b && p.indexOf(b) === 0) p = p.slice(b.length) || '/';
     p = p.replace(/\/+$/, '') || '/';
     return p === '/home' ? '/' : p;
   }
   W.__WAYAN_PATH = function () { return sitePath(location.pathname); };
   // Duda's home page lives at /home in preview; the app expects "/"
-  if (BASE && /\/home\/?$/.test(location.pathname)) {
+  if (!EDITOR && BASE && /\/home\/?$/.test(location.pathname)) {
     try { history.replaceState(history.state, '', BASE + '/' + location.search + location.hash); } catch (e) {}
   }
 
