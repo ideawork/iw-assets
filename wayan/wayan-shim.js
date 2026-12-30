@@ -160,7 +160,7 @@
         [].slice.call(col.querySelectorAll('.menuItemBox')).forEach(function (box, i) {
           var nm = box.querySelector('.menuItemName'), ds = box.querySelector('.menuItemDesc'), pr = box.querySelector('.menuItemPrice');
           var desc = ds ? clean(ds.innerHTML) : '';
-          if (desc && !/^<(p|ul|ol|div)/i.test(desc)) desc = '<p>' + desc + '</p>';
+          if (desc && !/^<(p|ul|ol|div)/i.test(desc)) desc = '<p>' + desc.replace(/ \/ /g, '</p><p>') + '</p>'; // ' / ' = paragraph break (CSV imports are one line)
           var price = pr ? pr.textContent.trim().replace(/^\$\s*/, '') : '';
           (ci === 1 ? sec.c2 : sec.c1).push({ Name: nm ? nm.textContent.trim() : '', Price: price, Description: desc, Order: i });
         });
