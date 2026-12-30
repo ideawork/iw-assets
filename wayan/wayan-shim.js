@@ -1,0 +1,194 @@
+/* IdeaWork · Wayan on Duda — data shim + loader for the live React bundle.
+   Source of truth: iw-assets/wayan/wayan-shim.js (Duda Head HTML only loads this file).
+   Content comes from Duda collections: Pages, Slides, Menu_Items, Locations. */
+(function (W, D) {
+  if (W.__iwWayanShim) return; W.__iwWayanShim = 1;
+  var q = location.search || '';
+  if (/nee=|dm_try_mode/.test(q) || W.self !== W.top && /editor/.test(D.referrer)) return; // editor: leave Duda content alone
+
+  var CDN = W.__WAYAN_CDN = W.__WAYAN_CDN || 'https://cdn.jsdelivr.net/gh/ideawork/iw-assets@main/wayan/';
+  var BUNDLE = 'main.3f816d0707cb14c8bd6a';
+  var m = location.pathname.match(/^\/site\/[^\/]+/);
+  var BASE = W.__WAYAN_BASE = m ? m[0] : '';
+  function sitePath(p) {
+    p = (p || location.pathname);
+    if (BASE && p.indexOf(BASE) === 0) p = p.slice(BASE.length) || '/';
+    p = p.replace(/\/+$/, '') || '/';
+    return p === '/home' ? '/' : p;
+  }
+  W.__WAYAN_PATH = function () { return sitePath(location.pathname); };
+  // Duda's home page lives at /home in preview; the app expects "/"
+  if (BASE && /\/home\/?$/.test(location.pathname)) {
+    try { history.replaceState(history.state, '', BASE + '/' + location.search + location.hash); } catch (e) {}
+  }
+
+  /* ---------- styles + shell markup ---------- */
+  var css = D.createElement('link'); css.rel = 'stylesheet'; css.href = CDN + BUNDLE + '.css'; (D.head || D.documentElement).appendChild(css);
+  var st = D.createElement('style'); st.id = 'iw-wayan-css';
+  st.textContent = 'body.iw-wayan>:not(.wrapper):not(.site-loader):not(script):not(style):not(link):not(noscript):not(.iw-keep){display:none!important}' +
+    'html img{display:inline;vertical-align:baseline}' +
+    'body.iw-wayan{margin:0;padding:0;background:#fff}';
+  (D.head || D.documentElement).appendChild(st);
+
+  var LOADER = '<div class="site-loader__content"><div class="site-loader-inner"><div class="cloud"><svg id="cloud" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 59.528 38.685" enable-background="new 0 0 59.528 38.685" xml:space="preserve"><g><defs><path class="ZlQweuyB_0" id="SVGID_1_" d="M58.814,14.881c-1.331-2.646-6.674-8.474-12.996-9.953c-0.963-0.225-2.021-0.339-3.146-0.339 c-5.175,0-10.347,2.42-10.409,2.451l-0.657,0.352c-1.986-2.899-5.171-6.416-9.269-7.169C21.535,0.074,20.722,0,19.921,0 c-5.366,0-9.645,3.253-13.123,6.435C2.983,9.926,0.793,15.38,0.252,18.194c-0.536,2.783-0.958,9.931,6.668,16.204 c4.308,3.543,9.485,4.287,13.07,4.287c3.064,0,5.562-0.537,6.493-0.897l0.098-0.038c5.817-2.247,10.419-6.073,13.671-11.36 c0.06-0.088,6.065-8.724,9.316-9.387c0.014-0.006,1.407-0.625,3.666-0.625c1.799,0,3.642,0.382,5.473,1.135 c0.022,0.01,0.141,0.058,0.284,0.058c0.19,0,0.348-0.084,0.442-0.237C59.591,17.076,59.663,16.567,58.814,14.881z M33.468,10.336 c0.02-0.02,1.974-1.967,6.363-2.646c1.191-0.185,2.194-0.271,3.156-0.271c4.916,0,9.06,2.363,12.987,7.423 c-0.622-0.186-1.57-0.386-2.772-0.386c-2.454,0-6.248,0.861-10.401,4.976l-7.999,8.881c-0.052,0.068-5.259,6.905-13.733,7.594 c-0.567,0.046-1.137,0.069-1.695,0.069c0,0,0,0-0.001,0c-7.589,0-12.918-4.199-14.832-8.361 C2.729,23.68,1.732,17.521,7.265,10.538c3.788-4.778,8.107-7.303,12.492-7.303c0.882,0,1.77,0.102,2.639,0.304 c4.39,1.018,8.25,6.734,8.289,9.11l0.008,0.391c0.059,2.487,0.138,5.894-6.078,8.991c-0.011,0.004-1.124,0.413-2.613,0.413 c-2.042,0-3.739-0.732-5.046-2.18c-0.008-0.009-0.848-0.924-0.721-2.17c0.102-0.995,0.777-1.942,2.024-2.825 c0.014-0.012,1.464-1.197,2.479-1.197c0.324,0,0.544,0.123,0.67,0.331c0.055,0.194,0.269,0.828,0.7,0.828 c0.317,0,0.492-0.333,0.549-0.442l0.027-0.089c0.003-0.032,0.08-0.804-0.492-1.441c-0.477-0.531-1.243-0.8-2.278-0.8l-0.099,0.002 c-0.052,0.005-5.263,0.617-5.686,5.98c-0.002,0.044-0.176,4.466,5.785,6.523c0.902,0.312,1.83,0.47,2.758,0.47c0,0,0,0,0,0 c5.086,0,8.712-4.687,8.749-4.734c0.646-0.849,3.513-5.967,1.956-10.269L33.468,10.336z"></path></defs><clipPath id="SVGID_2_"><use xlink:href="#SVGID_1_" overflow="visible"></use></clipPath><path class="ZlQweuyB_1" clip-path="url(#SVGID_2_)" fill="none" stroke="#98694C" stroke-width="4" stroke-miterlimit="10" d="M22.417,15.518 c0,0-0.125-2.042-1.458-2.208s-4.333,1.042-4.833,2.208s-1.875,4.708,1.125,6.542s11.583,2.542,13.625-2.958 S31.66,7.133,26.458,3.727C21.257,0.32,8.625,2.31,5.083,10.685S0.792,23.81,4,29.769s11.562,7.541,15.312,7.729 s12.864-2.431,19.375-11.125s12.438-13,19.625-10.188l1.75,1.75c0,0-6.062-8.375-10.312-10.062S40.196,4.909,35.062,7.31l-6,2.688"></path></g></svg></div><div class="site-loader-inner-mask"><div class="gradient"></div></div>' +
+    '</div></div>';
+
+  function mountShell() {
+    if (D.querySelector('.wrapper')) return;
+    D.body.classList.add('iw-wayan');
+    var ld = D.createElement('div'); ld.className = 'site-loader'; ld.innerHTML = LOADER;
+    var wr = D.createElement('div'); wr.className = 'wrapper';
+    D.body.insertBefore(wr, D.body.firstChild);
+    D.body.insertBefore(ld, D.body.firstChild);
+  }
+
+  /* ---------- Duda collections -> CMS content/slides ---------- */
+  var JP = function (s, d) { try { return s ? JSON.parse(s) : d; } catch (e) { return d; } };
+  function img(v) { return v && typeof v === 'object' ? (v.url || v.src || '') : (v || ''); }
+  function has(arr, v) { return Array.isArray(arr) && arr.indexOf(v) > -1; }
+
+  function loadAll(api, name) {
+    var size = 100, out = [];
+    function page(n) {
+      return api.data(name).pageSize(size).pageNumber(n).get().then(function (r) {
+        var vals = (r && r.values) || [];
+        vals.forEach(function (v) { if (v && v.data) out.push(v.data); });
+        var total = r && r.page && (r.page.totalPages || r.page.total_pages);
+        if ((total && n + 1 < total) || (!total && vals.length === size)) return page(n + 1);
+        return out;
+      });
+    }
+    return page(0).catch(function (e) { if (W.console) console.warn('[wayan] collection', name, e); return out; });
+  }
+
+  function renderCol(items) {
+    return items.map(function (it) {
+      var name = it.Name || '', price = it.Price || '', desc = it.Description || '';
+      if (!name && !price) return desc;
+      return '<h3>' + name + (price ? '... ' + price : '') + '</h3>' + desc;
+    }).join('');
+  }
+
+  function build(r) {
+    var pages = r[0], slides = r[1], items = r[2], locs = r[3];
+    var content = {}, sl = {}, byPath = {}, sid = 900000;
+    pages.forEach(function (p) {
+      if (!has(p.Flags, 'Active')) return;
+      var id = +p.CMS_ID, ex = JP(p.Extra, {});
+      var path = p.Path || '/', seg = path.split('/').filter(Boolean);
+      var c = {
+        id: id, parentid: +p.Parent_ID || 0, path: path, slug: seg[seg.length - 1] || '',
+        title: p.Title || '', linktitle: p.Link_Title || '', pagetitle: p.Page_Title || '',
+        meta_description: p.Meta_Description || '', sortorder: +p.Order || 0, template: p.Template || 'default',
+        active: true, showinnav: has(p.Flags, 'Show in nav'), show_active: true,
+        h1: p.H1 || null, h2: p.H2 || null, h3: p.H3 || null, h4: p.H4 || null, h5: p.H5 || null, h6: p.H6 || null,
+        blurb1: ex.legal_join ? (p.Blurb_1 || '') + (p.Blurb_2 || '') : (p.Blurb_1 || null),
+        blurb2: ex.legal_join ? null : (p.Blurb_2 || null),
+        image1: img(p.Image_1) || null, image1_alt_text: p.Image_1_Alt || null, image1_anchor: p.Image_1_Anchor || '5',
+        checkbox1: false, checkbox2: false, checkbox3: false, checkbox4: false, linkSwitch: false, videoswitch: false,
+        selectgroup1: '0', selectgroup2: '0', deleted: false, template_child: '[{"name":"default","value":"default"}]'
+      };
+      Object.keys(ex).forEach(function (k) { if (k !== 'legal_join') c[k] = ex[k]; });
+      content[id] = c; byPath[path] = c;
+    });
+    function push(pageId, fg, s) { (sl[pageId] = sl[pageId] || {}); (sl[pageId][fg] = sl[pageId][fg] || []).push(s); }
+    slides.filter(function (s) { return has(s.Flags, 'Active') && byPath[s.Page]; })
+      .sort(function (a, b) { return (+a.Order || 0) - (+b.Order || 0); })
+      .forEach(function (s) {
+        var pg = byPath[s.Page], ex = JP(s.Extra, {});
+        var o = { id: ++sid, fieldgroup: s.Group || 'fieldgroup1', areaid: pg.id, parentid: pg.id, active: true, sortorder: +s.Order || 0,
+          h1: s.H1 || null, h2: s.H2 || null, blurb1: s.Blurb_1 || null, blurb2: s.Blurb_2 || null,
+          image1: img(s.Image_1) || null, image1_alt_text: s.Image_1_Alt || null, image1_anchor: s.Image_1_Anchor || '5',
+          buttonlink1: s.Button_1 || null, buttonlink2: s.Button_2 || null, videoswitch: false, video_switch2: false, deleted: false };
+        Object.keys(ex).forEach(function (k) { o[k] = ex[k]; });
+        push(pg.id, o.fieldgroup, o);
+      });
+    // Menu items -> one slide per section (h1 = section, blurb1/2 = columns)
+    var menus = {};
+    items.forEach(function (it) {
+      var key = '/' + it.Location + '/menus/' + it.Menu;
+      var secKey = (+it.Section_Order || 0) + '|' + (it.Section || '');
+      var m1 = menus[key] = menus[key] || {};
+      var sec = m1[secKey] = m1[secKey] || { order: +it.Section_Order || 0, title: it.Section || '', sub: it.Section_Subtitle || '', c1: [], c2: [] };
+      (+it.Column === 2 ? sec.c2 : sec.c1).push(it);
+      if (it.Section_Subtitle) sec.sub = it.Section_Subtitle;
+    });
+    Object.keys(menus).forEach(function (path) {
+      var pg = byPath[path]; if (!pg) return;
+      var secs = Object.keys(menus[path]).map(function (k) { return menus[path][k]; }).sort(function (a, b) { return a.order - b.order; });
+      secs.forEach(function (sec) {
+        var ord = function (a, b) { return (+a.Order || 0) - (+b.Order || 0); };
+        push(pg.id, 'fieldgroup1', { id: ++sid, fieldgroup: 'fieldgroup1', areaid: pg.id, parentid: pg.id, active: true, sortorder: sec.order,
+          h1: sec.title, h2: sec.sub || null, blurb1: renderCol(sec.c1.sort(ord)), blurb2: sec.c2.length ? renderCol(sec.c2.sort(ord)) : null,
+          videoswitch: false, video_switch2: false, deleted: false });
+      });
+    });
+    // Locations -> landing tiles + footer list
+    locs.sort(function (a, b) { return (+a.Order || 0) - (+b.Order || 0); });
+    W.__WAYAN_LOCATIONS = locs.filter(function (l) { return has(l.Status, 'Show on landing'); }).map(function (l) {
+      return { slug: l.Slug, path: '/' + l.Slug, linktitle: l.Name, graphic: img(l.Graphic), colorClass: l.Color || 'yellow',
+        note: l.Landing_Note || '', closed: !has(l.Status, 'Open') };
+    });
+    W.__WAYAN_FOOTER_LOCS = locs.filter(function (l) { return has(l.Status, 'Show in footer'); }).map(function (l) { return { path: '/' + l.Slug, name: l.Name }; });
+    W.__WAYAN_CONTENT = content; W.__WAYAN_SLIDES = sl;
+    return [{ data: content }, { data: sl }];
+  }
+
+  var dataP = null;
+  W.__WAYAN_DATA = function () {
+    if (dataP) return dataP;
+    dataP = new Promise(function (res, rej) {
+      var t0 = Date.now();
+      (function wait() {
+        if (W.dmAPI && W.dmAPI.loadCollectionsAPI) return go();
+        if (Date.now() - t0 > 8000) return rej(new Error('dmAPI not available'));
+        setTimeout(wait, 30);
+      })();
+      function go() {
+        W.dmAPI.loadCollectionsAPI().then(function (api) {
+          return Promise.all(['Pages', 'Slides', 'Menu_Items', 'Locations'].map(function (n) { return loadAll(api, n); }));
+        }).then(function (r) { res(build(r)); }, rej);
+      }
+    });
+    return dataP;
+  };
+  W.__WAYAN_DATA(); // start loading early
+
+  /* ---------- forms: newsletter -> hidden Duda form ---------- */
+  var XO = XMLHttpRequest.prototype.open, XS = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (method, url) { this.__iwUrl = String(url || ''); this.__iwMethod = method; return XO.apply(this, arguments); };
+  XMLHttpRequest.prototype.send = function (body) {
+    if (/\/api\/(newsletter|rfp)\/?$/.test(this.__iwUrl) && /post/i.test(this.__iwMethod || '')) {
+      var x = this, data = JP(typeof body === 'string' ? body : '', {});
+      try { submitDuda(/newsletter/.test(this.__iwUrl) ? 'newsletter' : 'rfp', data); } catch (e) {}
+      ['status', 'readyState', 'responseText', 'response'].forEach(function (k, i) {
+        try { Object.defineProperty(x, k, { configurable: true, value: [200, 4, '{"status":"success"}', '{"status":"success"}'][i] }); } catch (e) {}
+      });
+      setTimeout(function () { x.dispatchEvent(new Event('readystatechange')); if (x.onreadystatechange) x.onreadystatechange(); if (x.onload) x.onload(); x.dispatchEvent(new Event('load')); x.dispatchEvent(new Event('loadend')); if (x.onloadend) x.onloadend(); }, 50);
+      return;
+    }
+    return XS.apply(this, arguments);
+  };
+  function submitDuda(kind, data) {
+    var f = D.querySelector('.iw-form-' + kind + ' form') || D.querySelector('.iw-form-' + kind);
+    if (!f) { if (W.console) console.warn('[wayan] no Duda form for', kind, data); return; }
+    var set = function (el, v) { var p = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(p, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+    [].slice.call(f.querySelectorAll('input,textarea')).forEach(function (el) {
+      var lab = ((el.closest('[data-field-label]') || {}).getAttribute ? el.closest('[data-field-label]').getAttribute('data-field-label') : '') || el.getAttribute('aria-label') || el.name || '';
+      lab = lab.toLowerCase();
+      if (/mail/.test(lab) && data.email) set(el, data.email);
+      else if (/location|page/.test(lab)) set(el, sitePath());
+    });
+    var btn = f.querySelector('button[type="submit"],.submit-button,[data-auto="form-submit-button"]'); if (btn) btn.click();
+  }
+
+  /* ---------- third parties + bundle ---------- */
+  function addScript(src, attrs) { var s = D.createElement('script'); s.src = src; s.async = true; if (attrs) for (var k in attrs) s.setAttribute(k, attrs[k]); (D.head || D.documentElement).appendChild(s); return s; }
+  function boot() {
+    mountShell();
+    if (!W.resyWidget) addScript('https://widgets.resy.com/embed.js');
+    addScript('https://inkindscript.com/inkind.js');
+    addScript(CDN + BUNDLE + '.js');
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
+})(window, document);

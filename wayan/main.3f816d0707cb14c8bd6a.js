@@ -28000,7 +28000,7 @@ var appContextProvider = function appContextProvider(Component) {
             parentByPath: _this.parentByPath,
             events: _this.events
           },
-          currentLocation: "/" + window.location.pathname.split('/')[1]
+          currentLocation: "/" + (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname).split('/')[1]
         };
       };
 
@@ -28297,7 +28297,7 @@ var Home = function (_React$Component) {
     _this.handleMenuNavClick = function (item) {
       var activeMenu = _this.state.activeMenu;
 
-      if (activeMenu !== item.id || item.path === window.location.pathname) {
+      if (activeMenu !== item.id || item.path === (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname)) {
         _this.setState({ activeMenu: item.id });
       }
     };
@@ -28333,13 +28333,13 @@ var Home = function (_React$Component) {
     });
     _this.state = {
       menuOpen: false,
-      prevPath: window.location.pathname,
-      scrollLocation: window.location.pathname,
+      prevPath: (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname),
+      scrollLocation: (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname),
       booking: false,
       activeNavItem: null,
       toggleNav: false,
-      activeMenu: checkPath([].concat(_toConsumableArray(_this.menuPagesPath)), window.location.pathname) ? context.content.byPath(window.location.pathname).id : _this.menuPages[0].id,
-      activeAbout: checkPath(_this.aboutPagesPath, window.location.pathname) ? context.content.byPath(window.location.pathname).id : _this.aboutPages[0].id,
+      activeMenu: checkPath([].concat(_toConsumableArray(_this.menuPagesPath)), (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname)) ? context.content.byPath((window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname)).id : _this.menuPages[0].id,
+      activeAbout: checkPath(_this.aboutPagesPath, (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname)) ? context.content.byPath((window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname)).id : _this.aboutPages[0].id,
       sectionsAnimated: {
         home: false,
         about: false,
@@ -28363,10 +28363,10 @@ var Home = function (_React$Component) {
     key: "componentDidMount",
     value: function componentDidMount() {
       window.addEventListener("popstate", this.onpopstate);
-      if (window.location.pathname === "/menus") this.props.history.push(this.context.content.byTemplate("menu")[0].path);
-      if (window.location.pathname.includes("/menus")) {
+      if ((window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) === "/menus") this.props.history.push(this.context.content.byTemplate("menu")[0].path);
+      if ((window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname).includes("/menus")) {
         this.setState({
-          activeMenu: this.context.content.byPath(window.location.pathname).id,
+          activeMenu: this.context.content.byPath((window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname)).id,
           scrollLocation: this.menuPages[0].path
         });
       }
@@ -28693,12 +28693,12 @@ var ScrollContainer = function (_React$PureComponent) {
     }
 
     return _ret = (_temp = (_this = _possibleConstructorReturn(this, (_ref = ScrollContainer.__proto__ || Object.getPrototypeOf(ScrollContainer)).call.apply(_ref, [this].concat(args))), _this), _this.componentDidUpdate = function (prevProps) {
-      if (prevProps.scrollLocation !== _this.props.scrollLocation && _this.props.scrollLocation === _this.props.path && window.location.pathname.includes(_this.props.path) && !_zenscroll2.default.moving()) _this.scrollToSection();
+      if (prevProps.scrollLocation !== _this.props.scrollLocation && _this.props.scrollLocation === _this.props.path && (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname).includes(_this.props.path) && !_zenscroll2.default.moving()) _this.scrollToSection();
     }, _this.scrollToSection = function () {
       if (_this.props.scrollLocation === "/") _zenscroll2.default.toY(_zenscroll2.default.getTopOf(_this.section) - 80);else _zenscroll2.default.to(_this.section);
     }, _this.handleEnter = function () {
       if (!_this.props.sectionsAnimated[_this.props.section]) _this.props.animateSection(_this.props.section);
-      if (window.location.pathname !== _this.props.path && !_zenscroll2.default.moving() && !isModalPath(window.location.pathname)) {
+      if ((window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) !== _this.props.path && !_zenscroll2.default.moving() && !isModalPath((window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname))) {
         _this.props.resetScrollLocation();
         _this.props.history.push(_this.props.path);
       }
@@ -28708,7 +28708,7 @@ var ScrollContainer = function (_React$PureComponent) {
   _createClass(ScrollContainer, [{
     key: "componentDidMount",
     value: function componentDidMount() {
-      if (window.location.pathname.includes(this.props.path) && this.props.scrollLocation === this.props.path) this.scrollToSection();
+      if ((window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname).includes(this.props.path) && this.props.scrollLocation === this.props.path) this.scrollToSection();
     }
   }, {
     key: "render",
@@ -29199,15 +29199,15 @@ var About = function (_React$Component) {
           aboutsections = _this$props$aboutsect === undefined ? [] : _this$props$aboutsect;
 
       return aboutsections.map(function (page) {
-        var active = window.location.pathname === page.path;
+        var active = (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) === page.path;
         if (page.path === "/aspen/about/about-wayan") {
-          active = window.location.pathname === "/aspen/about";
+          active = (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) === "/aspen/about";
         }
         if (page.path === "/new-york/about/about-wayan") {
-          active = window.location.pathname === "/new-york/about";
+          active = (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) === "/new-york/about";
         }
         if (page.path === "/thehamptons/about/about-wayan") {
-          active = window.location.pathname === "/thehamptons/about";
+          active = (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) === "/thehamptons/about";
         }
         if (page.template === "page_redirect" && page.showinnav) {
           return React.createElement(
@@ -30290,7 +30290,7 @@ var NavIndicator = function (_React$Component) {
           "div",
           {
             className: "page--name",
-            style: { opacity: window.location.pathname === "/" ? 0 : 1 }
+            style: { opacity: (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) === "/" ? 0 : 1 }
           },
           current.linktitle
         ),
@@ -30382,7 +30382,7 @@ var NavIndicatorItem = function NavIndicatorItem(_ref) {
 
   var title = void 0;
   item.h1 === "" + content.byId(activeMenu).h1 ? title = "Menus" : title = item.h1;
-  var active = window.location.pathname.includes(item.path) ? " active" : "";
+  var active = (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname).includes(item.path) ? " active" : "";
   return React.createElement(
     "li",
     {
@@ -30570,46 +30570,7 @@ var Footer = function (_React$Component) {
                 React.createElement(
                   "nav",
                   { className: "footer--locations" },
-                  React.createElement(
-                    "ul",
-                    null,
-                    React.createElement(
-                      "li",
-                      null,
-                      React.createElement(
-                        _Link2.default,
-                        { path: "/new-york" },
-                        "New York"
-                      )
-                    ),
-                    React.createElement(
-                      "li",
-                      null,
-                      React.createElement(
-                        _Link2.default,
-                        { path: "/aspen" },
-                        "Aspen"
-                      )
-                    ),
-                    React.createElement(
-                      "li",
-                      null,
-                      React.createElement(
-                        _Link2.default,
-                        { path: "/miami" },
-                        "Miami"
-                      )
-                    ),
-                    React.createElement(
-                      "li",
-                      null,
-                      React.createElement(
-                        _Link2.default,
-                        { path: "/thehamptons" },
-                        "The Hamptons"
-                      )
-                    )
-                  )
+                  React.createElement("ul", null, (window.__WAYAN_FOOTER_LOCS || [{path:"/new-york",name:"New York"},{path:"/aspen",name:"Aspen"},{path:"/miami",name:"Miami"},{path:"/thehamptons",name:"The Hamptons"}]).map(function (l) { return React.createElement("li", { key: l.path }, React.createElement(_Link2.default, { path: l.path }, l.name)); }))
                 )
               )
             ),
@@ -31139,7 +31100,7 @@ var ScreenSizeContainer = function (_React$PureComponent) {
     _this.state = {
       windowWidth: window.innerWidth,
       scrollPosition: window.pageYOffset,
-      prevPage: window.location.pathname
+      prevPage: (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname)
     };
 
     _this.onScroll = function () {
@@ -31173,7 +31134,7 @@ var ScreenSizeContainer = function (_React$PureComponent) {
     value: function componentDidMount() {
       this.throttleResize("resize", "optimizedResize");
       window.addEventListener("optimizedResize", this.onResize);
-      if (window.location.pathname !== "/legal" || window.location.pathname !== "/request-information") {
+      if ((window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) !== "/legal" || (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) !== "/request-information") {
         window.addEventListener("scroll", this.onScroll);
       }
     }
@@ -31181,7 +31142,7 @@ var ScreenSizeContainer = function (_React$PureComponent) {
     key: "componentWillUnmount",
     value: function componentWillUnmount() {
       window.removeEventListener("optimizedResize", this.onResize);
-      if (window.location.pathname !== "/legal" && window.location.pathname !== "/request-information") {
+      if ((window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) !== "/legal" && (window.__WAYAN_PATH ? window.__WAYAN_PATH() : window.location.pathname) !== "/request-information") {
         window.removeEventListener("scroll", this.onScroll);
       }
     }
