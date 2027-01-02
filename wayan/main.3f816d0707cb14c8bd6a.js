@@ -30626,7 +30626,7 @@ var Footer = function (_React$Component) {
                   React.createElement(
                     "a",
                     {
-                      href: "https://www.onceuponatime.agency/hospitality",
+                      href: "https://www.ideawork.com",
                       target: "_blank",
                       className: "credits-wrap"
                     },
@@ -30641,7 +30641,7 @@ var Footer = function (_React$Component) {
                       React.createElement(
                         "div",
                         { className: "show-on-hover" },
-                        "Once Upon"
+                        "IdeaWork"
                       )
                     )
                   )
