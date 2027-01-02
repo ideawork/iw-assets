@@ -50,7 +50,10 @@
       '.dmPhotoGallery .caption-text{font:400 13px/1.4 ' + T + '!important;color:' + B + '!important;letter-spacing:.08em;text-align:left!important}' +
       '.dmPhotoGallery .caption-button{display:inline-block!important;margin:6px 0 0!important;padding:0!important;background:none!important;border:0!important;font:400 13px/1.4 ' + T + '!important;color:' + B + '!important;letter-spacing:.08em;text-transform:uppercase;width:auto!important;height:auto!important}' +
       '.dmPhotoGallery .caption-button *{color:inherit!important;font:inherit!important}' +
-      '.dmPhotoGallery .photoGalleryViewAll{display:none!important}';
+      '.dmPhotoGallery .photoGalleryViewAll{display:none!important}' +
+      '.dmPhotoGallery:has(.layout-container)>ul.dmPhotoGalleryHolder{display:none!important}' +
+      'html body .dmPhotoGallery li.photoGalleryThumbs .image-container{height:150px!important}' +
+      'html body .dmPhotoGallery a.caption-button span.text,html body .dmPhotoGallery a.caption-button{width:auto!important;min-width:0!important;white-space:nowrap!important;padding:0!important;margin:0!important;text-align:left!important}';
     var st = D.createElement('style'); st.id = 'iw-wayan-edit'; st.textContent = css;
     (D.head || D.documentElement).appendChild(st);
   }
