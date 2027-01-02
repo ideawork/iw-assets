@@ -1,61 +1,24 @@
 /* IdeaWork · Wayan on Duda — data shim + loader for the live React bundle.
    Source of truth: iw-assets/wayan/wayan-shim.js (Duda Head HTML only loads this file).
-   Content comes from Duda collections (Pages, Slides, Locations) and Restaurant Menu widgets on /edit-menu/<location>. */
+   Content comes from Duda collections (Pages, Slides, Locations) plus widgets on /edit-menu/<location> and /edit-press/<location>,
+   read with the shared kit (iw-assets/common/iw-edit-kit.js, loaded first in Head HTML). */
 (function (W, D) {
   if (W.__iwWayanShim) return; W.__iwWayanShim = 1;
   var EDIT = /\/edit-(menu|press)(\/|$)/.exec(location.pathname);
   if (EDIT) { editSkin(EDIT[1]); return; } // editing pages: Duda's own widgets, styled like the Wayan site
 
   function editSkin(kind) {
-    var cdn = (W.__WAYAN_CDN || 'https://cdn.jsdelivr.net/gh/ideawork/iw-assets@main/wayan/');
-    var f = function (fam, file, wt) { return "@font-face{font-family:'" + fam + "';src:url(" + cdn + file + ".woff2) format('woff2'),url(" + cdn + file + ".woff) format('woff');font-weight:" + wt + ";font-style:normal}"; };
-    var B = '#976a4c', H = "'Francis Gradient Std Inside',serif", T = "'Neutraface 2 Text Book',sans-serif";
-    var note = kind === 'menu'
-      ? 'EDITING MENUS \\2014  Click a menu, then Content, to add, edit, reorder or remove sections and dishes. Each menu\\2019s title (Dinner, Brunch\\2026) is the tab it fills on the site. Changes go live when you Publish.'
-      : 'EDITING PRESS \\2014  Click the press list, then Content. Each item: logo = image, Title = headline, Description = date, Link = article. Drag to reorder. Changes go live when you Publish.';
-    var css = f('Francis Gradient Std Inside', 'FrancisGradientStd-Inside', 500) + f('Neutraface 2 Text Book', 'Neutraface2Text-Book', 400) +
-      '#flex-header,.dmHeaderContainer,#hcontainer,#flex-footer,.dmFooterContainer,#fcontainer{display:none!important}' +
-      'body,#dm,.dmInner,#site_content{background:#fff!important}' +
-      '#site_content::before{content:"' + note + '";display:block;max-width:900px;margin:32px auto 8px;padding:14px 18px;border:1px solid ' + B + ';color:' + B + ';font:400 14px/1.5 ' + T + ';letter-spacing:.06em;background:#f7f3ef}' +
-      '#site_content .flex-element.section{padding-top:16px!important;padding-bottom:40px!important}' +
-      // Restaurant Menu widget -> Wayan menu look
-      '.dmRestaurantMenu{max-width:900px;margin:0 auto;color:' + B + '!important;font-family:' + T + '!important}' +
-      '.dmRestaurantMenu .dmwidget-title{font:500 30px/1.2 ' + H + '!important;color:' + B + '!important;letter-spacing:.09em;text-align:left!important;margin:48px 0 8px!important;padding-bottom:10px;border-bottom:2px solid ' + B + '}' +
-      '.dmRestaurantMenu .menuCategroyTitle,.dmRestaurantMenu .menuCategoryTitle{font:500 24px/1.2 ' + H + '!important;color:' + B + '!important;letter-spacing:.09em;display:flex!important;align-items:center;gap:12px;margin:28px 0 16px!important}' +
-      '.dmRestaurantMenu .menuCategroyTitle::after,.dmRestaurantMenu .menuCategoryTitle::after{content:"";flex:1;height:1px;background:' + B + '}' +
-      '.dmRestaurantMenu .menuCatArrow{display:none!important}' +
-      '.dmRestaurantMenu .menuItemBox{border:0!important;padding:0 0 12px!important;margin:0!important;display:flex!important;flex-wrap:wrap;align-items:baseline}' +
-      '.dmRestaurantMenu .menuItemLeft{display:contents!important}' +
-      '.dmRestaurantMenu .menuItemName{font:500 18.7px/1.3 ' + H + '!important;color:' + B + '!important;letter-spacing:.09em;order:1}' +
-      '.dmRestaurantMenu .menuItemPrice{font:500 18.7px/1.3 ' + H + '!important;color:' + B + '!important;letter-spacing:.09em;order:2;float:none!important;width:auto!important;padding-left:.4em}' +
-      '.dmRestaurantMenu .menuItemPrice:not(:empty)::before{content:"... "}' +
-      '.dmRestaurantMenu .menuItemDesc{font:400 15px/1.4 ' + T + '!important;color:' + B + '!important;letter-spacing:.08em;order:3;flex-basis:100%;margin-top:2px}' +
-      '.dmRestaurantMenu .menuItemDesc *{font:inherit!important;color:inherit!important}' +
-      '.dmRestaurantMenu .dmRestaurantMenuCol{padding-right:24px!important}' +
-      // Photo Gallery -> Wayan press list
-      '.dmPhotoGallery{max-width:900px;margin:0 auto!important;background:#d6cec6;padding:10px 32px!important}' +
-      '.dmPhotoGallery ul.dmPhotoGalleryHolder{display:block!important;height:auto!important}' +
-      '.dmPhotoGallery .layout-container,.dmPhotoGallery .photogallery-row,.dmPhotoGallery .photogallery-column{display:block!important;width:100%!important;height:auto!important;max-width:none!important;flex:none!important;margin:0!important;padding:0!important}' +
-      '.dmPhotoGallery .thumbnailInnerWrapper{display:flex!important;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:24px;padding:22px 0!important;width:100%!important;height:auto!important;position:static!important}' +
-      '#dm .dmPhotoGallery .image-container a.has-link{background-position:center top!important;background-size:contain!important}' +
-      '.dmPhotoGallery .caption-inner{background:transparent!important;padding:0!important}' +
-      '.dmPhotoGallery .caption-container *{visibility:visible!important;opacity:1!important}' +
-      '#dm .dmPhotoGallery .caption-button,#dm .dmPhotoGallery .caption-button .text{padding:0!important;margin:0!important;width:auto!important;min-width:0!important;height:auto!important;line-height:1.4!important;text-align:left!important}' +
-      '.dmPhotoGallery li.photoGalleryThumbs{width:100%!important;height:auto!important;float:none!important;position:static!important;display:block!important;padding:0!important;margin:0!important;border-bottom:1px solid ' + B + '!important;transform:none!important}' +
-      '.dmPhotoGallery li.photoGalleryThumbs .image-container{width:220px!important;height:110px!important;flex:0 0 220px;position:relative!important;padding:0!important}' +
-      '.dmPhotoGallery li.photoGalleryThumbs .image-container a{position:absolute!important;top:0!important;left:0!important;width:100%!important;background-repeat:no-repeat!important;background-color:transparent!important}' +
-      '.dmPhotoGallery li.photoGalleryThumbs .caption-container{position:static!important;flex:1;background:none!important;opacity:1!important;transform:none!important;padding:0!important;display:block!important;visibility:visible!important}' +
-      '.dmPhotoGallery .caption-inner{position:static!important;transform:none!important;display:block!important;text-align:left!important}' +
-      '.dmPhotoGallery .caption-title{font:500 20px/1.3 ' + H + '!important;color:' + B + '!important;letter-spacing:.09em;text-align:left!important;margin:0 0 10px!important}' +
-      '.dmPhotoGallery .caption-text{font:400 13px/1.4 ' + T + '!important;color:' + B + '!important;letter-spacing:.08em;text-align:left!important}' +
-      '.dmPhotoGallery .caption-button{display:inline-block!important;margin:6px 0 0!important;padding:0!important;background:none!important;border:0!important;font:400 13px/1.4 ' + T + '!important;color:' + B + '!important;letter-spacing:.08em;text-transform:uppercase;width:auto!important;height:auto!important}' +
-      '.dmPhotoGallery .caption-button *{color:inherit!important;font:inherit!important}' +
-      '.dmPhotoGallery .photoGalleryViewAll{display:none!important}' +
-      '.dmPhotoGallery:has(.layout-container)>ul.dmPhotoGalleryHolder{display:none!important}' +
-      'html body .dmPhotoGallery li.photoGalleryThumbs .image-container{height:150px!important}' +
-      'html body .dmPhotoGallery a.caption-button span.text,html body .dmPhotoGallery a.caption-button{width:auto!important;min-width:0!important;white-space:nowrap!important;padding:0!important;margin:0!important;text-align:left!important}';
-    var st = D.createElement('style'); st.id = 'iw-wayan-edit'; st.textContent = css;
-    (D.head || D.documentElement).appendChild(st);
+    if (!W.IWEdit) return;
+    W.IWEdit.skin({
+      kind: kind, cdn: W.__WAYAN_CDN || 'https://cdn.jsdelivr.net/gh/ideawork/iw-assets@main/wayan/',
+      fonts: { heading: { family: 'Francis Gradient Std Inside', file: 'FrancisGradientStd-Inside', weight: 500 },
+               body: { family: 'Neutraface 2 Text Book', file: 'Neutraface2Text-Book', weight: 400 } },
+      color: '#976a4c', panel: '#d6cec6',
+      notes: {
+        menu: 'EDITING MENUS \u2014 Click a menu, then Content, to add, edit, reorder or remove sections and dishes. Each menu\u2019s title (Dinner, Brunch\u2026) is the tab it fills on the site. Changes go live when you Publish.',
+        press: 'EDITING PRESS \u2014 Click the press list, then Content. Each item: logo = image, Title = headline, Description = date, Link = article. Drag to reorder. Changes go live when you Publish.'
+      }
+    });
   }
   var q = location.search || '';
   var EDITOR = /nee=|dm_try_mode/.test(q) || (W.self !== W.top && /\/home\/site\//.test(D.referrer)); // Duda editor iframe: render the site too, but don't rewrite its URL
@@ -207,78 +170,41 @@
 
   // Menus: one hidden page per location at /edit-menu/<location>, holding one Restaurant Menu widget per menu.
   // A widget's title picks its menu: "Dinner" -> /<location>/menus/dinner (matches the menu's slug or its tab label).
-  function slug(t) { return String(t || '').toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function clean(h) { return String(h || '').replace(/\s+data-[\w-]+="[^"]*"/g, '').replace(/\s+(class|style)="[^"]*"/g, '').trim(); }
-  function parseMenu(w) {
-    var out = {}, n = 0;
-    [].slice.call(w.querySelectorAll('.menuCategory')).forEach(function (cat) {
-      var t = cat.querySelector('.menuCategroyTitle, .menuCategoryTitle');
-      var sub = cat.querySelector('.categoryTextsWrapper');
-      var sec = { order: n, title: t ? t.textContent.trim() : '', sub: sub ? sub.textContent.trim() : '', c1: [], c2: [] };
-      var cols = [].slice.call(cat.querySelectorAll('.dmRestaurantMenuCol'));
-      if (!cols.length) cols = [cat];
-      cols.forEach(function (col, ci) {
-        [].slice.call(col.querySelectorAll('.menuItemBox')).forEach(function (box, i) {
-          var nm = box.querySelector('.menuItemName'), ds = box.querySelector('.menuItemDesc'), pr = box.querySelector('.menuItemPrice');
-          var desc = ds ? clean(ds.innerHTML) : '';
-          if (desc && !/^<(p|ul|ol|div)/i.test(desc)) desc = '<p>' + desc.replace(/ \/ /g, '</p><p>') + '</p>'; // ' / ' = paragraph break (CSV imports are one line)
-          var price = pr ? pr.textContent.trim().replace(/^\$\s*/, '') : '';
-          (ci === 1 ? sec.c2 : sec.c1).push({ Name: nm ? nm.textContent.trim().replace(/^<br\s*\/?>$/i, '') : '', Price: price, Description: desc, Order: i });
-        });
-      });
-      if (sec.c1.length || sec.c2.length) out[n++] = sec;
-    });
-    return n ? out : null;
+  var K = W.IWEdit;
+  function toSec(sec, n) {
+    var map = function (it, i) { return { Name: it.name, Price: it.price, Description: it.desc, Order: i }; };
+    return { order: n, title: sec.title, sub: sec.sub, c1: (sec.cols[0] || []).map(map), c2: (sec.cols[1] || []).map(map) };
   }
   function loadWidgetMenus(pages) {
     var wm = {}, qs = BASE ? location.search : '', locs = {};
+    if (!K) return Promise.resolve(wm);
     pages.forEach(function (p) {
       var mm = has(p.Flags, 'Active') && /^\/([^\/]+)\/menus\/([^\/]+)$/.exec(p.Path || '');
       if (!mm) return;
       var l = locs[mm[1]] = locs[mm[1]] || {};
-      l[slug(mm[2])] = p.Path; if (p.Link_Title) l[slug(p.Link_Title)] = l[slug(p.Link_Title)] || p.Path;
+      l[K.slug(mm[2])] = p.Path; if (p.Link_Title) l[K.slug(p.Link_Title)] = l[K.slug(p.Link_Title)] || p.Path;
     });
     return Promise.all(Object.keys(locs).map(function (loc) {
-      return fetch((m ? m[0] : '') + '/edit-menu/' + loc + qs, { credentials: 'include' })
-        .then(function (r) { return r.ok ? r.text() : ''; })
-        .then(function (t) {
-          if (!t) return;
-          var d = new DOMParser().parseFromString(t, 'text/html');
-          [].slice.call(d.querySelectorAll('.dmRestaurantMenu')).forEach(function (w) {
-            var h = w.querySelector('.dmwidget-title'), path = h && locs[loc][slug(h.textContent)];
-            var x = path && !wm[path] && parseMenu(w);
-            if (x) wm[path] = x;
-          });
-        })
-        .catch(function () {});
+      return K.fetchDoc((m ? m[0] : '') + '/edit-menu/' + loc + qs).then(function (doc) {
+        K.parseMenus(doc).forEach(function (menu) {
+          var path = locs[loc][menu.slug];
+          if (!path || wm[path]) return;
+          var out = {}; menu.sections.forEach(function (sec, n) { out[n] = toSec(sec, n); });
+          wm[path] = out;
+        });
+      });
     })).then(function () { return wm; });
   }
 
   function loadPress(pages) {
     var pm = {}, qs = BASE ? location.search : '';
+    if (!K) return Promise.resolve(pm);
     var paths = pages.filter(function (p) { return has(p.Flags, 'Active') && /^\/[^\/]+\/about\/press$/.test(p.Path || ''); }).map(function (p) { return p.Path; });
     return Promise.all(paths.map(function (path) {
-      var loc = path.split('/')[1];
-      return fetch((m ? m[0] : '') + '/edit-press/' + loc + qs, { credentials: 'include' })
-        .then(function (r) { return r.ok ? r.text() : ''; })
-        .then(function (t) {
-          if (!t) return;
-          var d = new DOMParser().parseFromString(t, 'text/html');
-          var g = d.querySelector('.dmPhotoGallery'); if (!g) return;
-          var items = [].slice.call(g.querySelectorAll('li.photoGalleryThumbs')).map(function (li) {
-            var a = li.querySelector('a.has-link') || li.querySelector('.image-container a'), img = li.querySelector('img');
-            var tt = li.querySelector('.caption-title'), tx = li.querySelector('.caption-text'), b = li.querySelector('.caption-button');
-            return {
-              img: (a && a.getAttribute('data-image-url')) || (img && (img.getAttribute('data-src') || img.getAttribute('src'))) || '',
-              alt: img ? img.getAttribute('alt') || '' : '',
-              title: tt ? tt.textContent.trim() : '', date: tx ? tx.textContent.trim() : '',
-              link: (a && (a.getAttribute('data-link-url') || a.getAttribute('href'))) || (b && b.getAttribute('href')) || '',
-              btn: b ? b.textContent.trim() : ''
-            };
-          }).filter(function (it) { return it.img || it.title; });
-          if (items.length) pm[path] = items;
-        })
-        .catch(function () {});
+      return K.fetchDoc((m ? m[0] : '') + '/edit-press/' + path.split('/')[1] + qs).then(function (doc) {
+        var items = K.parseList(doc).map(function (it) { return { img: it.img, alt: it.alt, title: it.title, date: it.text, link: it.link, btn: it.btn }; });
+        if (items.length) pm[path] = items;
+      });
     })).then(function () { return pm; });
   }
 
