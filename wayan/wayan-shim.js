@@ -3,7 +3,57 @@
    Content comes from Duda collections (Pages, Slides, Locations) and Restaurant Menu widgets on /edit-menu/<location>. */
 (function (W, D) {
   if (W.__iwWayanShim) return; W.__iwWayanShim = 1;
-  if (/\/edit-(menu|press)(\/|$)/.test(location.pathname)) return; // menu-editing pages: show Duda's own widgets
+  var EDIT = /\/edit-(menu|press)(\/|$)/.exec(location.pathname);
+  if (EDIT) { editSkin(EDIT[1]); return; } // editing pages: Duda's own widgets, styled like the Wayan site
+
+  function editSkin(kind) {
+    var cdn = (W.__WAYAN_CDN || 'https://cdn.jsdelivr.net/gh/ideawork/iw-assets@main/wayan/');
+    var f = function (fam, file, wt) { return "@font-face{font-family:'" + fam + "';src:url(" + cdn + file + ".woff2) format('woff2'),url(" + cdn + file + ".woff) format('woff');font-weight:" + wt + ";font-style:normal}"; };
+    var B = '#976a4c', H = "'Francis Gradient Std Inside',serif", T = "'Neutraface 2 Text Book',sans-serif";
+    var note = kind === 'menu'
+      ? 'EDITING MENUS \\2014  Click a menu, then Content, to add, edit, reorder or remove sections and dishes. Each menu\\2019s title (Dinner, Brunch\\2026) is the tab it fills on the site. Changes go live when you Publish.'
+      : 'EDITING PRESS \\2014  Click the press list, then Content. Each item: logo = image, Title = headline, Description = date, Link = article. Drag to reorder. Changes go live when you Publish.';
+    var css = f('Francis Gradient Std Inside', 'FrancisGradientStd-Inside', 500) + f('Neutraface 2 Text Book', 'Neutraface2Text-Book', 400) +
+      '#flex-header,.dmHeaderContainer,#hcontainer,#flex-footer,.dmFooterContainer,#fcontainer{display:none!important}' +
+      'body,#dm,.dmInner,#site_content{background:#fff!important}' +
+      '#site_content::before{content:"' + note + '";display:block;max-width:900px;margin:32px auto 8px;padding:14px 18px;border:1px solid ' + B + ';color:' + B + ';font:400 14px/1.5 ' + T + ';letter-spacing:.06em;background:#f7f3ef}' +
+      '#site_content .flex-element.section{padding-top:16px!important;padding-bottom:40px!important}' +
+      // Restaurant Menu widget -> Wayan menu look
+      '.dmRestaurantMenu{max-width:900px;margin:0 auto;color:' + B + '!important;font-family:' + T + '!important}' +
+      '.dmRestaurantMenu .dmwidget-title{font:500 30px/1.2 ' + H + '!important;color:' + B + '!important;letter-spacing:.09em;text-align:left!important;margin:48px 0 8px!important;padding-bottom:10px;border-bottom:2px solid ' + B + '}' +
+      '.dmRestaurantMenu .menuCategroyTitle,.dmRestaurantMenu .menuCategoryTitle{font:500 24px/1.2 ' + H + '!important;color:' + B + '!important;letter-spacing:.09em;display:flex!important;align-items:center;gap:12px;margin:28px 0 16px!important}' +
+      '.dmRestaurantMenu .menuCategroyTitle::after,.dmRestaurantMenu .menuCategoryTitle::after{content:"";flex:1;height:1px;background:' + B + '}' +
+      '.dmRestaurantMenu .menuCatArrow{display:none!important}' +
+      '.dmRestaurantMenu .menuItemBox{border:0!important;padding:0 0 12px!important;margin:0!important;display:flex!important;flex-wrap:wrap;align-items:baseline}' +
+      '.dmRestaurantMenu .menuItemLeft{display:contents!important}' +
+      '.dmRestaurantMenu .menuItemName{font:500 18.7px/1.3 ' + H + '!important;color:' + B + '!important;letter-spacing:.09em;order:1}' +
+      '.dmRestaurantMenu .menuItemPrice{font:500 18.7px/1.3 ' + H + '!important;color:' + B + '!important;letter-spacing:.09em;order:2;float:none!important;width:auto!important;padding-left:.4em}' +
+      '.dmRestaurantMenu .menuItemPrice:not(:empty)::before{content:"... "}' +
+      '.dmRestaurantMenu .menuItemDesc{font:400 15px/1.4 ' + T + '!important;color:' + B + '!important;letter-spacing:.08em;order:3;flex-basis:100%;margin-top:2px}' +
+      '.dmRestaurantMenu .menuItemDesc *{font:inherit!important;color:inherit!important}' +
+      '.dmRestaurantMenu .dmRestaurantMenuCol{padding-right:24px!important}' +
+      // Photo Gallery -> Wayan press list
+      '.dmPhotoGallery{max-width:900px;margin:0 auto!important;background:#d6cec6;padding:10px 32px!important}' +
+      '.dmPhotoGallery ul.dmPhotoGalleryHolder{display:block!important;height:auto!important}' +
+      '.dmPhotoGallery .layout-container,.dmPhotoGallery .photogallery-row,.dmPhotoGallery .photogallery-column{display:block!important;width:100%!important;height:auto!important;max-width:none!important;flex:none!important;margin:0!important;padding:0!important}' +
+      '.dmPhotoGallery .thumbnailInnerWrapper{display:flex!important;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:24px;padding:22px 0!important;width:100%!important;height:auto!important;position:static!important}' +
+      '#dm .dmPhotoGallery .image-container a.has-link{background-position:center top!important;background-size:contain!important}' +
+      '.dmPhotoGallery .caption-inner{background:transparent!important;padding:0!important}' +
+      '.dmPhotoGallery .caption-container *{visibility:visible!important;opacity:1!important}' +
+      '#dm .dmPhotoGallery .caption-button,#dm .dmPhotoGallery .caption-button .text{padding:0!important;margin:0!important;width:auto!important;min-width:0!important;height:auto!important;line-height:1.4!important;text-align:left!important}' +
+      '.dmPhotoGallery li.photoGalleryThumbs{width:100%!important;height:auto!important;float:none!important;position:static!important;display:block!important;padding:0!important;margin:0!important;border-bottom:1px solid ' + B + '!important;transform:none!important}' +
+      '.dmPhotoGallery li.photoGalleryThumbs .image-container{width:220px!important;height:110px!important;flex:0 0 220px;position:relative!important;padding:0!important}' +
+      '.dmPhotoGallery li.photoGalleryThumbs .image-container a{position:absolute!important;top:0!important;left:0!important;width:100%!important;background-repeat:no-repeat!important;background-color:transparent!important}' +
+      '.dmPhotoGallery li.photoGalleryThumbs .caption-container{position:static!important;flex:1;background:none!important;opacity:1!important;transform:none!important;padding:0!important;display:block!important;visibility:visible!important}' +
+      '.dmPhotoGallery .caption-inner{position:static!important;transform:none!important;display:block!important;text-align:left!important}' +
+      '.dmPhotoGallery .caption-title{font:500 20px/1.3 ' + H + '!important;color:' + B + '!important;letter-spacing:.09em;text-align:left!important;margin:0 0 10px!important}' +
+      '.dmPhotoGallery .caption-text{font:400 13px/1.4 ' + T + '!important;color:' + B + '!important;letter-spacing:.08em;text-align:left!important}' +
+      '.dmPhotoGallery .caption-button{display:inline-block!important;margin:6px 0 0!important;padding:0!important;background:none!important;border:0!important;font:400 13px/1.4 ' + T + '!important;color:' + B + '!important;letter-spacing:.08em;text-transform:uppercase;width:auto!important;height:auto!important}' +
+      '.dmPhotoGallery .caption-button *{color:inherit!important;font:inherit!important}' +
+      '.dmPhotoGallery .photoGalleryViewAll{display:none!important}';
+    var st = D.createElement('style'); st.id = 'iw-wayan-edit'; st.textContent = css;
+    (D.head || D.documentElement).appendChild(st);
+  }
   var q = location.search || '';
   var EDITOR = /nee=|dm_try_mode/.test(q) || (W.self !== W.top && /\/home\/site\//.test(D.referrer)); // Duda editor iframe: render the site too, but don't rewrite its URL
 
