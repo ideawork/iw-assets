@@ -3,7 +3,7 @@
    Content comes from Duda collections (Pages, Slides, Locations) and Restaurant Menu widgets on /edit-menu/<location>. */
 (function (W, D) {
   if (W.__iwWayanShim) return; W.__iwWayanShim = 1;
-  if (/\/edit-menu(\/|$)/.test(location.pathname)) return; // menu-editing pages: show Duda's own widgets
+  if (/\/edit-(menu|press)(\/|$)/.test(location.pathname)) return; // menu-editing pages: show Duda's own widgets
   var q = location.search || '';
   var EDITOR = /nee=|dm_try_mode/.test(q) || (W.self !== W.top && /\/home\/site\//.test(D.referrer)); // Duda editor iframe: render the site too, but don't rewrite its URL
 
@@ -108,6 +108,17 @@
         Object.keys(ex).forEach(function (k) { o[k] = ex[k]; });
         push(pg.id, o.fieldgroup, o);
       });
+    // Press: a Photo Gallery on /edit-press/<location> replaces that location's press slides
+    var pm = r[5] || {};
+    Object.keys(pm).forEach(function (path) {
+      var pg = byPath[path]; if (!pg) return;
+      (sl[pg.id] = sl[pg.id] || {}).fieldgroup1 = pm[path].map(function (it, i) {
+        return { id: ++sid, fieldgroup: 'fieldgroup1', areaid: pg.id, parentid: pg.id, active: true, sortorder: i,
+          h1: it.title || null, h2: it.date || null, blurb1: null, blurb2: null, image1: it.img || null, image1_alt_text: it.alt || null, image1_anchor: '5',
+          buttonlink1: JSON.stringify({ text: it.btn || 'Read More', link: it.link || '' }), buttonlink2: JSON.stringify({ text: '', link: '' }),
+          videoswitch: false, video_switch2: false, deleted: false };
+      });
+    });
     // Menu items -> one slide per section (h1 = section, blurb1/2 = columns)
     var menus = {}, wm = r[4] || {};
     items.forEach(function (it) {
@@ -190,6 +201,34 @@
     })).then(function () { return wm; });
   }
 
+  function loadPress(pages) {
+    var pm = {}, qs = BASE ? location.search : '';
+    var paths = pages.filter(function (p) { return has(p.Flags, 'Active') && /^\/[^\/]+\/about\/press$/.test(p.Path || ''); }).map(function (p) { return p.Path; });
+    return Promise.all(paths.map(function (path) {
+      var loc = path.split('/')[1];
+      return fetch((m ? m[0] : '') + '/edit-press/' + loc + qs, { credentials: 'include' })
+        .then(function (r) { return r.ok ? r.text() : ''; })
+        .then(function (t) {
+          if (!t) return;
+          var d = new DOMParser().parseFromString(t, 'text/html');
+          var g = d.querySelector('.dmPhotoGallery'); if (!g) return;
+          var items = [].slice.call(g.querySelectorAll('li.photoGalleryThumbs')).map(function (li) {
+            var a = li.querySelector('a.has-link') || li.querySelector('.image-container a'), img = li.querySelector('img');
+            var tt = li.querySelector('.caption-title'), tx = li.querySelector('.caption-text'), b = li.querySelector('.caption-button');
+            return {
+              img: (a && a.getAttribute('data-image-url')) || (img && (img.getAttribute('data-src') || img.getAttribute('src'))) || '',
+              alt: img ? img.getAttribute('alt') || '' : '',
+              title: tt ? tt.textContent.trim() : '', date: tx ? tx.textContent.trim() : '',
+              link: (a && (a.getAttribute('data-link-url') || a.getAttribute('href'))) || (b && b.getAttribute('href')) || '',
+              btn: b ? b.textContent.trim() : ''
+            };
+          }).filter(function (it) { return it.img || it.title; });
+          if (items.length) pm[path] = items;
+        })
+        .catch(function () {});
+    })).then(function () { return pm; });
+  }
+
   var dataP = null;
   W.__WAYAN_DATA = function () {
     if (dataP) return dataP;
@@ -204,7 +243,7 @@
         W.dmAPI.loadCollectionsAPI().then(function (api) {
           return Promise.all(['Pages', 'Slides', null, 'Locations'].map(function (n) { return n ? loadAll(api, n) : []; }) /* slot 2 was Menu_Items (retired Dec 30) */);
         }).then(function (r) {
-          return loadWidgetMenus(r[0]).then(function (wm) { r[4] = wm; return r; });
+          return Promise.all([loadWidgetMenus(r[0]), loadPress(r[0])]).then(function (x) { r[4] = x[0]; r[5] = x[1]; return r; });
         }).then(function (r) { res(build(r)); }, rej);
       }
     });
